@@ -18,7 +18,7 @@ import Circle from 'ol/geom/Circle';
 import { KML } from 'ol/format';
 import { pixelProj, dotaProj } from './projections';
 import mapConstants from './mapConstants';
-import styles from './styleDefinitions';
+import styles, { getWardStyle } from './styleDefinitions';
 import { loadGeoJSON, loadJSON, loadLayerGroupFromData } from './dataLoader';
 import { getScaledRadius, worldToLatLon } from './conversion';
 import baseLayerDefinitions from '../../baseLayerDefinitions';
@@ -288,10 +288,10 @@ class InteractiveMap {
     highlightWard(feature) {
         if (feature !== this.highlightedWard) {
             if (this.highlightedWard) {
-                this.highlightedWard.setStyle(styles[this.highlightedWard.get('wardType')].normal);
+                this.highlightedWard.setStyle(getWardStyle(this.highlightedWard.get('wardType'), this.highlightedWard.get('team'), 'normal'));
             }
             if (feature) {
-                feature.setStyle(styles[feature.get('wardType')][this.mode == 'navigate' ? 'highlight' : 'remove']);
+                feature.setStyle(getWardStyle(feature.get('wardType'), feature.get('team'), this.mode == 'navigate' ? 'highlight' : 'remove'));
             }
             this.highlightedWard = feature;
         }
@@ -299,7 +299,7 @@ class InteractiveMap {
 
     unhighlightWard() {
         if (this.highlightedWard) {
-            this.highlightedWard.setStyle(styles[this.highlightedWard.get('wardType')].normal);
+            this.highlightedWard.setStyle(getWardStyle(this.highlightedWard.get('wardType'), this.highlightedWard.get('team'), 'normal'));
         }
         this.highlightedWard = null;
     }

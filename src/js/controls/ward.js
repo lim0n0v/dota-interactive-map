@@ -3,7 +3,7 @@ import LayerVector from 'ol/layer/Vector';
 import Feature from 'ol/Feature';
 import Point from 'ol/geom/Point';
 import { unByKey } from 'ol/Observable';
-import styles from '../styleDefinitions';
+import styles, { getWardStyle } from '../styleDefinitions';
 import mapConstants from '../mapConstants';
 import { latLonToWorld, worldToLatLon } from '../conversion';
 import { setQueryString, getParameterByName } from '../util/queryString';
@@ -210,12 +210,13 @@ class WardControl {
         setQueryString(wardType, values || null);
     }
 
-    addWard(coordinate, wardType, bSkipQueryStringUpdate) {
+    addWard(coordinate, wardType, bSkipQueryStringUpdate, team) {
         if (coordinate[0] < 0 || coordinate[0] > mapConstants.map_w || coordinate[1] < 0 || coordinate[1] > mapConstants.map_h) return;
         const geom = new Point(coordinate);
         const feature = new Feature(geom);
         feature.set('wardType', wardType, true);
-        feature.setStyle(styles[wardType].normal);
+        if (team) feature.set('team', team, true);
+        feature.setStyle(getWardStyle(wardType, team, 'normal'));
         this.source.addFeature(feature);
         if (wardType == 'observer') {
             if (this.InteractiveMap.controls.vision.setVisionFeature(feature, coordinate, wardType)) {

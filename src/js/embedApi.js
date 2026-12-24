@@ -5,8 +5,9 @@
  * без перезагрузки:
  *
  *   window.dotaMap.isReady()                       — карта загружена и готова
- *   window.dotaMap.setWards([{ type, x, y, tip }])  — заменить все варды
- *        type: 'observer' | 'sentry', x/y — игровые юниты
+ *   window.dotaMap.setWards([{ type, x, y, tip, team }])  — заменить все варды
+ *        type: 'observer' | 'sentry', x/y — игровые юниты,
+ *        team: 'radiant' | 'dire' — контурная обводка иконки цветом команды
  *   window.dotaMap.setHeroes([{ x, y, team, icon, name, highlight, dead, respawn }])
  *        team: 'radiant' | 'dire', icon — URL иконки героя,
  *        highlight — выделить (выбранный игрок),
@@ -454,7 +455,7 @@ export default function createEmbedApi(interactiveMap) {
             (list || []).forEach((w) => {
                 added = null;
                 // true — не переписывать адрес после каждого варда (сделаем один раз ниже)
-                ward.addWard(worldToLatLon([w.x, w.y]), w.type, true);
+                ward.addWard(worldToLatLon([w.x, w.y]), w.type, true, w.team);
                 if (added && w.tip) added.set('tip', w.tip, true);
             });
             ward.source.un('addfeature', onAdd);

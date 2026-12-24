@@ -550,4 +550,26 @@ styles.riverFlow = (feature, resolution) => {
     return styles.riverFlowPath;
 };
 
+// Варианты иконок вардов с контурной обводкой цвета команды
+// (для сервиса «Варды»: варды чужой/своей стороны различаются цветом).
+// Иконки заранее сгенерированы: ward_{observer|sentry}_{radiant|dire}.png
+['observer', 'sentry'].forEach((wardType) => {
+    ['radiant', 'dire'].forEach((team) => {
+        const src = `img/ward_${wardType}_${team}.png`;
+        styles[wardType][team] = {
+            normal: new Style({ image: new Icon({ src, anchor: [0.5, 1] }) }),
+            highlight: new Style({ image: new Icon({ src, anchor: [0.5, 1], color: '#0000ff' }) }),
+            remove: new Style({ image: new Icon({ src, anchor: [0.5, 1], color: '#ff0000' }) }),
+        };
+    });
+});
+
+// Стиль варда с учётом команды: если у фичи есть team и есть такой вариант
+// иконки — берём его, иначе обычный (ручная расстановка вардов без команды)
+export function getWardStyle(wardType, team, kind) {
+    const byType = styles[wardType];
+    const byTeam = team && byType[team];
+    return (byTeam && byTeam[kind]) || byType[kind] || byType.normal;
+}
+
 export default styles;
