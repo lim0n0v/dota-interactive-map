@@ -1,7 +1,7 @@
 export default [
     {
-        id: '732',
-        name: '7.32',
+        id: '742',
+        name: '7.42',
         tilesets: [
             {
                 id: 'default',
