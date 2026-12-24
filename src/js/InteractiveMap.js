@@ -41,6 +41,7 @@ import forEach from './util/forEach';
 import CP from './util/color-picker';
 import { saveAs } from 'file-saver/FileSaver';
 import heroIcons from './heroIconManifest.json';
+import createEmbedApi from './embedApi';   // [Варды] API для страницы матча
 
 class InteractiveMap {
     constructor(root, mapTilePath, version, visionDataImagePath, options = {}) {
@@ -241,6 +242,7 @@ class InteractiveMap {
             this.map.addLayer(this.rangeLayers.trueSight);
             this.map.addLayer(this.rangeLayers.attackRange);
             this.map.addLayer(this.controls.draw.layer);
+            if (this.embed) this.map.addLayer(this.embed.heroLayer);   // [Варды] слой героев
 
             if (callback) callback(err);
         });
@@ -549,6 +551,10 @@ class InteractiveMap {
     }
 
     initialize() {
+        // [Варды] API доступно странице сразу, но работает после markReady()
+        this.embed = createEmbedApi(this);
+        window.dotaMap = this.embed;
+
         this.vs.initialize(this.visionDataImagePath, (err) => {
             this.controls.info.activate();
 
@@ -559,6 +565,7 @@ class InteractiveMap {
                     this.controls.menu.updateOverlayMenu();
                     this.controls.tree.parseQueryString();
                     this.controls.ward.parseQueryString();
+                    this.embed.markReady();   // [Варды] карта готова принимать варды и героев
                 }
                 else {
                     throw new Error(err);
