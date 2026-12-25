@@ -376,6 +376,41 @@ class Tooltip {
             row.style.color = '#b9c3cc';
             this.el.appendChild(row);
         });
+
+        // Способности героя: ряд иконок, под каждой — кулдаун (справочные значения)
+        if (tip.abilities && tip.abilities.length) {
+            const row = document.createElement('div');
+            Object.assign(row.style, {
+                display: 'flex', gap: '6px', flexWrap: 'wrap',
+                marginTop: '6px', maxWidth: '250px',
+            });
+            tip.abilities.forEach((a) => {
+                const cell = document.createElement('div');
+                Object.assign(cell.style, {
+                    display: 'flex', flexDirection: 'column', alignItems: 'center',
+                    width: '32px',
+                });
+                cell.title = a.cd !== null && a.cd !== undefined
+                    ? `${a.name} — КД: ${a.cd} c` : (a.name || '');
+                if (a.icon) {
+                    const img = document.createElement('img');
+                    img.src = a.icon;
+                    img.width = 30;
+                    img.height = 30;
+                    img.style.borderRadius = '3px';
+                    cell.appendChild(img);
+                }
+                const cd = document.createElement('span');
+                cd.textContent = a.cd !== null && a.cd !== undefined ? String(a.cd) : '—';
+                Object.assign(cd.style, {
+                    fontSize: '9px', color: '#e8c34a', marginTop: '2px',
+                    textAlign: 'center', lineHeight: '1.2',
+                });
+                cell.appendChild(cd);
+                row.appendChild(cell);
+            });
+            this.el.appendChild(row);
+        }
     }
 
     hide() {
