@@ -377,7 +377,7 @@ class Tooltip {
             this.el.appendChild(row);
         });
 
-        // Способности героя: ряд иконок, под каждой — кулдаун (справочные значения)
+        // Способности героя. Число поверх иконки — только фактический остаток перезарядки
         if (tip.abilities && tip.abilities.length) {
             const row = document.createElement('div');
             Object.assign(row.style, {
@@ -387,26 +387,29 @@ class Tooltip {
             tip.abilities.forEach((a) => {
                 const cell = document.createElement('div');
                 Object.assign(cell.style, {
-                    display: 'flex', flexDirection: 'column', alignItems: 'center',
-                    width: '32px',
+                    position: 'relative', width: '30px', height: '30px', flex: '0 0 30px',
                 });
-                cell.title = a.cd !== null && a.cd !== undefined
-                    ? `${a.name} — КД: ${a.cd} c` : (a.name || '');
+                cell.title = a.remaining
+                    ? `${a.name} — перезарядка: ${a.remaining} c` : (a.name || '');
                 if (a.icon) {
                     const img = document.createElement('img');
                     img.src = a.icon;
                     img.width = 30;
                     img.height = 30;
-                    img.style.borderRadius = '3px';
+                    Object.assign(img.style, { display: 'block', borderRadius: '3px' });
                     cell.appendChild(img);
                 }
-                const cd = document.createElement('span');
-                cd.textContent = a.cd !== null && a.cd !== undefined ? String(a.cd) : '—';
-                Object.assign(cd.style, {
-                    fontSize: '9px', color: '#e8c34a', marginTop: '2px',
-                    textAlign: 'center', lineHeight: '1.2',
-                });
-                cell.appendChild(cd);
+                if (a.remaining > 0) {
+                    const overlay = document.createElement('div');
+                    overlay.textContent = String(a.remaining);
+                    Object.assign(overlay.style, {
+                        position: 'absolute', inset: '0', display: 'grid', placeItems: 'center',
+                        borderRadius: '3px', background: 'rgba(5, 8, 12, .68)',
+                        color: '#ffffff', font: '600 14px/1 system-ui, sans-serif',
+                        textShadow: '0 1px 2px #000',
+                    });
+                    cell.appendChild(overlay);
+                }
                 row.appendChild(cell);
             });
             this.el.appendChild(row);
